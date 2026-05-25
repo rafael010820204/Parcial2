@@ -8,12 +8,37 @@ import com.saintseiya.model.Caballero;
 import java.util.List;
 import java.util.Scanner;
 
+/**
+ * Aplicación principal: Saint Seiya Database.
+ * Proporciona un menú interactivo para gestionar caballeros y armaduras.
+ * 
+ * Arquitectura:
+ * - App.java: capa de presentación (menú, entrada usuario)
+ * - CaballeroDAO / ArmaduraDAO: capa de acceso a datos
+ * - Database.java: gestión centralizada de conexiones JDBC
+ * - Modelos: representan datos (Caballero, Armadura)
+ */
 public class App {
+    // DAOs estáticos para acceso a datos desde cualquier método
     private static final CaballeroDAO caballeroDAO = new CaballeroDAO();
     private static final ArmaduraDAO armaduraDAO = new ArmaduraDAO();
 
+    /**
+     * Punto de entrada de la aplicación.
+     * Presenta un menú infinito (while true) que permite:
+     * 1. Consultar caballeros
+     * 2. Listar todos los caballeros
+     * 3. Añadir caballero
+     * 4. Filtrar caballeros
+     * 5. Consultar armaduras
+     * 6. Añadir armadura
+     * 0. Salir
+     * 
+     * @param args argumentos de línea de comandos (no utilizados)
+     */
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
+        // Menú infinito: sigue ejecutándose hasta que el usuario selecciona "0. Salir"
         while (true) {
             printMenu();
             System.out.print("Seleccione una opción: ");
@@ -46,6 +71,12 @@ public class App {
         System.out.println("0. Salir");
     }
 
+    /**
+     * Consulta un caballero específico por ID.
+     * Solicita el ID al usuario y muestra todos sus datos incluida la armadura.
+     * 
+     * @param scanner Para leer entrada del usuario
+     */
     private static void consultarCaballero(Scanner scanner) {
         System.out.print("Ingrese ID del caballero: ");
         int id = readInt(scanner);
@@ -70,6 +101,13 @@ public class App {
         caballeros.forEach(System.out::println);
     }
 
+    /**
+     * Añade un nuevo caballero a la base de datos.
+     * Solicita todos los datos necesarios y valida referencias a armaduras.
+     * Los datos se insertan usando el DAO con PreparedStatement.
+     * 
+     * @param scanner Para leer entrada del usuario
+     */
     private static void agregarCaballero(Scanner scanner) {
         System.out.print("Nombre: ");
         String nombre = scanner.nextLine().trim();
@@ -90,6 +128,13 @@ public class App {
         System.out.println("Caballero agregado correctamente.");
     }
 
+    /**
+     * Filtra caballeros por criterio personalizado.
+     * Permite búsquedas por nombre, constelación o rango.
+     * Los resultados se obtienen usando findByFilter con LIKE (búsqueda parcial).
+     * 
+     * @param scanner Para leer entrada del usuario
+     */
     private static void filtrarCaballeros(Scanner scanner) {
         System.out.print("Ingrese criterio (nombre, constelación o rango): ");
         String criterio = scanner.nextLine().trim();

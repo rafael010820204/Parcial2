@@ -10,7 +10,18 @@ import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Data Access Object (DAO) para la entidad Armadura.
+ * Centraliza todas las operaciones de BD relacionadas con armaduras.
+ * Implementa CRUD: Create (insert), Read (findAll, findById), Update (no implementado), Delete (no implementado).
+ */
 public class ArmaduraDAO {
+    /**
+     * Recupera todas las armaduras de la base de datos.
+     * Ordena por ID de menor a mayor.
+     * 
+     * @return Lista de todas las armaduras, o vacía si no hay registros
+     */
     public List<Armadura> findAll() {
         String sql = "SELECT id, nombre, tipo, material, nivel_defensa FROM armadura ORDER BY id";
         List<Armadura> armaduras = new ArrayList<>();
@@ -56,7 +67,16 @@ public class ArmaduraDAO {
         }
     }
 
+    /**
+     * Inserta una nueva armadura y retorna el ID generado automáticamente.
+     * Usa RETURNING id (PostgreSQL) para obtener la clave primaria del registro insertado.
+     * Esto es útil para asignar la armadura a un caballero inmediatamente después.
+     * 
+     * @param armadura Objeto Armadura con los datos a insertar
+     * @return ID de la armadura insertada, o -1 si hay error
+     */
     public int insertReturningId(Armadura armadura) {
+        // INSERT con RETURNING: típico de PostgreSQL para obtener claves generadas
         String sql = "INSERT INTO armadura(nombre, tipo, material, nivel_defensa) VALUES (?, ?, ?, ?) RETURNING id";
         try (Connection conn = Database.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -75,7 +95,15 @@ public class ArmaduraDAO {
         return -1;
     }
 
+    /**
+     * Busca armaduras por tipo específico (Bronce, Oro, Plata, etc.).
+     * Filtro de igualdad exacta usando PreparedStatement.
+     * 
+     * @param tipo Tipo de armadura a buscar
+     * @return Lista de armaduras del tipo especificado
+     */
     public List<Armadura> findByTipo(String tipo) {
+        // Filtro por tipo exacto usando PreparedStatement
         String sql = "SELECT id, nombre, tipo, material, nivel_defensa FROM armadura WHERE tipo = ? ORDER BY id";
         List<Armadura> armaduras = new ArrayList<>();
         try (Connection conn = Database.getConnection();
