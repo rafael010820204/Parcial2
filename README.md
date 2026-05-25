@@ -4,13 +4,25 @@ Aplicación Java Maven para gestionar caballeros y armaduras de Saint Seiya.
 
 ## Configuración
 
-1. Configure la conexión PostgreSQL en `src/main/java/com/saintseiya/util/Database.java`:
+1. Cree un archivo `.env` en la raíz del proyecto con estas variables:
 
-   - `URL`: `jdbc:postgresql://<HOST>:5432/<DATABASE>`
-   - `USER`: su usuario PostgreSQL
-   - `PASSWORD`: su contraseña PostgreSQL
+   ```env
+   DB_URL=
+   DB_USER=
+   DB_PASSWORD=
+   ```
 
-2. Ejecute el script SQL en `src/main/resources/db.sql` para crear tablas y cargar datos iniciales.
+   Ejemplo:
+
+   ```env
+   DB_URL=jdbc:postgresql://TU-URL-NEON/neondb?sslmode=require
+   DB_USER=neondb_owner
+   DB_PASSWORD=tu_password
+   ```
+
+2. No suba `.env` al repositorio. El archivo ya está ignorado en `.gitignore`.
+
+3. Ejecute el script SQL en `src/main/resources/db.sql` para crear tablas y cargar datos iniciales.
 
 ## Comandos
 
