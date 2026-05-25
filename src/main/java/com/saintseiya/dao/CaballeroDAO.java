@@ -69,6 +69,11 @@ public class CaballeroDAO {
         }
     }
 
+    public List<Caballero> findByCondition(String condition) {
+        String sql = "SELECT id, nombre, constelacion, rango, cosmos, nivel_poder, armadura_id FROM caballero WHERE " + condition + " ORDER BY id";
+        return queryList(sql);
+    }
+
     private List<Caballero> queryList(String sql) {
         List<Caballero> caballeros = new ArrayList<>();
         try (Connection conn = Database.getConnection();
