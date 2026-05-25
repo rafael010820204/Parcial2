@@ -1,4 +1,4 @@
-# Saint Seiya Database 🛡️
+# Saint Seiya Database
 
 **Aplicación Java conectada a PostgreSQL (NEON) para gestionar información de Los Caballeros del Zodiaco**
 
@@ -6,7 +6,7 @@ Una aplicación profesional que demuestra arquitectura en capas, DAO Pattern, pe
 
 ---
 
-## 📋 Descripción
+## Descripción
 
 Esta aplicación permite:
 - **Gestionar caballeros y armaduras** del universo Saint Seiya
@@ -19,7 +19,7 @@ Inspirado en personajes como Seiya (Pegaso), Shiryu (Dragón), Hyoga (Cisne), Sh
 
 ---
 
-## 🛠️ Tecnologías Utilizadas
+## Tecnologías Utilizadas
 
 | Tecnología | Versión | Propósito |
 |---|---|---|
@@ -32,7 +32,7 @@ Inspirado en personajes como Seiya (Pegaso), Shiryu (Dragón), Hyoga (Cisne), Sh
 
 ---
 
-## 📁 Estructura del Proyecto
+## Estructura del Proyecto
 
 ```
 Parcial2/
@@ -59,7 +59,7 @@ Parcial2/
 
 ---
 
-## 🚀 Instalación y Configuración
+## Instalación y Configuración
 
 ### Paso 1: Clonar el repositorio
 
@@ -85,7 +85,7 @@ DB_USER=neondb_owner
 DB_PASSWORD=npg_hZ4xQtSF7YRw
 ```
 
-⚠️ **IMPORTANTE:** El archivo `.env` está en `.gitignore` y **NUNCA** se sube al repositorio.
+**IMPORTANTE:** El archivo `.env` está en `.gitignore` y **NUNCA** se sube al repositorio.
 
 ### Paso 3: Crear tablas en la base de datos
 
@@ -108,7 +108,7 @@ Si no tiene Maven instalado, los JARs ya están en `lib/`:
 
 ---
 
-## ▶️ Compilación y Ejecución
+## Compilación y Ejecución
 
 ### Con Maven
 
@@ -150,7 +150,7 @@ java -cp "out:lib/*" com.saintseiya.App
 
 ---
 
-## 📊 Funcionalidades Principales
+## Funcionalidades Principales
 
 ### Menú Interactivo
 
@@ -203,7 +203,7 @@ Subopciones:
 
 ---
 
-## 🗄️ Modelo de Base de Datos
+## Modelo de Base de Datos
 
 ### Tabla: `armadura`
 
@@ -239,7 +239,7 @@ CREATE TABLE caballero (
 
 ---
 
-## 📐 Diagrama Entidad-Relación (ER)
+## Diagrama Entidad-Relación (ER)
 
 ```
 ┌──────────────────┐         ┌─────────────────┐
@@ -259,7 +259,7 @@ CREATE TABLE caballero (
 
 ---
 
-## 🏗️ Diagrama de Clases
+## Diagrama de Clases
 
 ```
 ┌─────────────────────────────┐
@@ -305,7 +305,7 @@ CREATE TABLE caballero (
 
 ---
 
-## 💾 Architektura DAO Pattern
+## Architektura DAO Pattern
 
 La aplicación sigue el patrón DAO (Data Access Object):
 
@@ -327,7 +327,7 @@ PostgreSQL NEON (Persistencia)
 
 ---
 
-## 🔒 Seguridad
+## Seguridad
 
 ### PreparedStatement
 Todas las queries usan `PreparedStatement` para prevenir SQL Injection:
@@ -354,7 +354,7 @@ El archivo `.env` está ignorado y **NUNCA** se sube a git.
 
 ---
 
-## 📝 Ejemplos de Uso
+## Ejemplos de Uso
 
 ### Insertar Caballero
 ```
@@ -388,7 +388,7 @@ Opción 5
 
 ---
 
-## 🧪 Testing de Conexión
+## Testing de Conexión
 
 Para verificar que la conexión a NEON funciona:
 
@@ -399,7 +399,7 @@ java -cp "out;lib/*" TestConnection
 
 ---
 
-## 📌 Notas Técnicas
+## Notas Técnicas
 
 ### Gestión de Recursos
 Todas las conexiones, statements y result sets usan try-with-resources:
@@ -436,13 +436,13 @@ catch (SQLException e) {
 
 ---
 
-## 📄 Licencia
+## Licencia
 
 Proyecto educativo para demostración de patrones Java.
 
 ---
 
-## 👨‍💻 Autor
+## Autor
 
 **Rafael** — Parcial 2 de Programación Orientada a Objetos
 
