@@ -80,13 +80,15 @@ public class App {
     private static void consultarCaballero(Scanner scanner) {
         System.out.print("Ingrese ID del caballero: ");
         int id = readInt(scanner);
-        Caballero caballero = caballeroDAO.findById(id);
+        Caballero caballero = caballeroDAO.obtenerCaballeroPorId(id);
+
         if (caballero == null) {
             System.out.println("Caballero no encontrado.");
             return;
         }
         System.out.println(caballero);
-        Armadura armadura = armaduraDAO.findById(caballero.getArmaduraId());
+        Armadura armadura = armaduraDAO.obtenerArmaduraPorId(caballero.getArmaduraId());
+
         if (armadura != null) {
             System.out.println("Armadura: " + armadura.getNombre() + " (" + armadura.getTipo() + ")");
         }
@@ -136,13 +138,24 @@ public class App {
      * @param scanner Para leer entrada del usuario
      */
     private static void filtrarCaballeros(Scanner scanner) {
-        System.out.print("Ingrese criterio (nombre, constelación o rango): ");
+        System.out.println("\n=== Filtrar Caballeros ===");
+        System.out.println("Puedes buscar por:");
+        System.out.println("  - Nombre (ej: Seiya)");
+        System.out.println("  - Constelación (ej: Dragón)");
+        System.out.println("  - Rango (ej: Oro)");
+        System.out.println("(La búsqueda es parcial, sensible a mayúsculas/minúsculas)");
+        System.out.print("Ingrese criterio: ");
         String criterio = scanner.nextLine().trim();
+        if (criterio.isEmpty()) {
+            System.out.println("Criterio vacío. Operación cancelada.");
+            return;
+        }
         List<Caballero> caballeros = caballeroDAO.findByFilter(criterio);
         if (caballeros.isEmpty()) {
             System.out.println("No se encontraron caballeros con ese criterio.");
             return;
         }
+        System.out.println("Resultados encontrados: " + caballeros.size());
         caballeros.forEach(System.out::println);
     }
 

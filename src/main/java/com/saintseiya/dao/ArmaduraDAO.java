@@ -37,6 +37,11 @@ public class ArmaduraDAO {
         return armaduras;
     }
 
+    // Requisito 3: Consultar un registro por ID
+    public Armadura obtenerArmaduraPorId(int id) {
+        return findById(id);
+    }
+
     public Armadura findById(int id) {
         String sql = "SELECT id, nombre, tipo, material, nivel_defensa FROM armadura WHERE id = ?";
         try (Connection conn = Database.getConnection();

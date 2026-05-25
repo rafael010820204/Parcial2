@@ -23,9 +23,15 @@ public class CaballeroDAO {
      * @return Lista de todos los caballeros, o vacía si no hay registros
      */
     public List<Caballero> findAll() {
+
         // Consulta simple: SELECT * ordenado por ID
         String sql = "SELECT id, nombre, constelacion, rango, cosmos, nivel_poder, armadura_id FROM caballero ORDER BY id";
         return queryList(sql);
+    }
+
+    // Requisito 3: Consultar un registro por ID
+    public Caballero obtenerCaballeroPorId(int id) {
+        return findById(id);
     }
 
     public Caballero findById(int id) {
@@ -43,6 +49,7 @@ public class CaballeroDAO {
         }
         return null;
     }
+
 
     /**
      * Busca caballeros por criterio usando LIKE (búsqueda parcial).
