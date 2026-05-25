@@ -171,28 +171,35 @@ java -cp "out:lib/*" com.saintseiya.App
 - Busca un caballero específico por su ID
 - Muestra toda la información incluida la armadura asociada
 
-#### 2. Listar Todos los Caballeros
+#### 2. Consultar todos los caballeros
 - Muestra todos los caballeros registrados
 - Formato: `[ID] Nombre - Constelación - Rango - Cosmos - Poder - ArmaduraID`
 
 #### 3. Añadir Caballero
 - Solicita datos del nuevo caballero
 - Valida referencias a armaduras existentes
-- Inserta en BD usando PreparedStatement
+- Inserta en BD usando `PreparedStatement`
 
-#### 4. Filtrar Caballeros
-Criterios avanzados:
-- **Por nivel de poder:** `nivel_poder > 9000`
-- **Por rango:** `rango = 'Oro'`
-- **Por búsqueda textual:** nombre, constelación
+#### 4. Filtrar Caballeros (búsqueda por texto)
+- Busca por nombre, constelación o rango (coincidencia parcial con `LIKE` desde DAO)
 
-#### 5. Consultar Armaduras
+#### 5. Filtrar Caballeros complejos (Opción 7 del menú)
+Subopciones:
+- **1) nivel_poder > X**
+- **2) nivel_poder BETWEEN A AND B**
+- **3) rango = Oro**
+- **4) rango = Bronce**
+- **5) rango != Oro**
+
+> Estas subopciones usan JDBC + `PreparedStatement` (sin concatenar SQL).
+
+#### 6. Consultar Armaduras
 - Lista todas las armaduras disponibles
 - Muestra: ID, Nombre, Tipo, Material, Nivel Defensa
 
-#### 6. Añadir Armadura
+#### 7. Añadir Armadura
 - Registra nuevas armaduras
-- Retorna el ID generado para asignar a caballeros
+
 
 ---
 
