@@ -16,15 +16,14 @@ import java.util.List;
  * Usa PreparedStatement para prevenir SQL Injection.
  */
 public class CaballeroDAO {
+
     /**
      * Recupera todos los caballeros de la base de datos.
      * Ordena por ID de menor a mayor.
-     * 
+     *
      * @return Lista de todos los caballeros, o vacía si no hay registros
      */
     public List<Caballero> findAll() {
-
-        // Consulta simple: SELECT * ordenado por ID
         String sql = "SELECT id, nombre, constelacion, rango, cosmos, nivel_poder, armadura_id FROM caballero ORDER BY id";
         return queryList(sql);
     }
@@ -50,26 +49,26 @@ public class CaballeroDAO {
         return null;
     }
 
-
     /**
      * Busca caballeros por criterio usando LIKE (búsqueda parcial).
      * Compara contra nombre, constelación y rango (case-insensitive).
-     * 
+     *
      * @param criterio Palabra clave para buscar
      * @return Lista de caballeros que coincidan con el criterio
      */
     public List<Caballero> findByFilter(String criterio) {
-        // Filtro elaborado: búsqueda en múltiples columnas con LIKE (case-insensitive)
-        // Usa % para wildcard (ej: buscar "Pegaso" devuelve "pegaso", "PEGASO", etc.)
         String sql = "SELECT id, nombre, constelacion, rango, cosmos, nivel_poder, armadura_id FROM caballero " +
                 "WHERE LOWER(nombre) LIKE ? OR LOWER(constelacion) LIKE ? OR LOWER(rango) LIKE ? ORDER BY id";
+
         List<Caballero> result = new ArrayList<>();
         try (Connection conn = Database.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
+
             String token = "%" + criterio.toLowerCase() + "%";
             stmt.setString(1, token);
             stmt.setString(2, token);
             stmt.setString(3, token);
+
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
                     result.add(mapRow(rs));
@@ -84,16 +83,13 @@ public class CaballeroDAO {
     /**
      * Inserta un nuevo caballero en la base de datos.
      * Usa PreparedStatement con placeholders (?) para evitar SQL Injection.
-     * Los recursos se cierran automáticamente con try-with-resources.
-     * 
-     * @param caballero Objeto Caballero con los datos a insertar
      */
     public void insert(Caballero caballero) {
-        // Query INSERT con placeholders de PreparedStatement
-        String sql = "INSERT INTO caballero(nombre, constelacion, rango, cosmos, nivel_poder, armadura_id) VALUES (?, ?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO caballero(nombre, constelacion, rango, cosmos, nivel_poder, armadura_id) " +
+                "VALUES (?, ?, ?, ?, ?, ?)";
+
         try (Connection conn = Database.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-            // Asigna valores de forma segura (no vulnerable a SQL Injection)
             stmt.setString(1, caballero.getNombre());
             stmt.setString(2, caballero.getConstelacion());
             stmt.setString(3, caballero.getRango());
@@ -106,30 +102,111 @@ public class CaballeroDAO {
         }
     }
 
-    /**
-     * Ejecuta una consulta con condición personalizada.
-     * Permite filtros elaborados como "nivel_poder > 9000" o "rango = 'Oro'".
-     * Nota: Esta función concatena SQL; en producción se recomienda usar PreparedStatement.
-     * 
-     * @param condition Condición SQL (ej: "nivel_poder > 9000")
-     * @return Lista de caballeros que cumplen la condición
-     */
-    public List<Caballero> findByCondition(String condition) {
-        // Filtro dinámico: concatena la condición personalizada
-        String sql = "SELECT id, nombre, constelacion, rango, cosmos, nivel_poder, armadura_id FROM caballero WHERE " + condition + " ORDER BY id";
-        return queryList(sql);
+    // ======= Filtros complejos (Requisito 6/20) - SIN concatenar SQL =======
+
+    /** Filtro complejo: nivel_poder > X */
+    public List<Caballero> obtenerCaballerosConNivelPoderMayor(int nivel) {
+        String sql = "SELECT id, nombre, constelacion, rango, cosmos, nivel_poder, armadura_id " +
+                "FROM caballero WHERE nivel_poder > ? ORDER BY id";
+        return queryListConNivelYParams(sql, nivel);
     }
 
-    /**
-     * Método auxiliar para ejecutar SELECT queries y mapear resultados a objetos Caballero.
-     * Convierte ResultSet en Lista de objetos (mapeo objeto-relacional).
-     * 
-     * @param sql Query SELECT a ejecutar
-     * @return Lista de Caballeros obtenidos de la consulta
-     */
+    /** Filtro complejo: nivel_poder BETWEEN A AND B */
+    public List<Caballero> obtenerCaballerosConNivelPoderEntre(int a, int b) {
+        String sql = "SELECT id, nombre, constelacion, rango, cosmos, nivel_poder, armadura_id " +
+                "FROM caballero WHERE nivel_poder BETWEEN ? AND ? ORDER BY id";
+        return queryListConDosParams(sql, a, b);
+    }
+
+    /** Filtro complejo: rango = Oro */
+    public List<Caballero> obtenerCaballerosPorRango(String rango) {
+        String sql = "SELECT id, nombre, constelacion, rango, cosmos, nivel_poder, armadura_id " +
+                "FROM caballero WHERE LOWER(rango) = LOWER(?) ORDER BY id";
+        List<Caballero> result = new ArrayList<>();
+
+        try (Connection conn = Database.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, rango);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    result.add(mapRow(rs));
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Error en CaballeroDAO.obtenerCaballerosPorRango: " + e.getMessage());
+        }
+        return result;
+    }
+
+    /** Filtro complejo: caballeros dorados (rango='Oro') */
+    public List<Caballero> obtenerCaballerosDorados() {
+        return obtenerCaballerosPorRango("Oro");
+    }
+
+    /** Filtro complejo: caballeros que NO son Oro (rango != Oro) */
+    public List<Caballero> obtenerCaballerosQueNoSonOro() {
+        String sql = "SELECT id, nombre, constelacion, rango, cosmos, nivel_poder, armadura_id " +
+                "FROM caballero WHERE LOWER(rango) <> LOWER(?) ORDER BY id";
+        List<Caballero> result = new ArrayList<>();
+
+        try (Connection conn = Database.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setString(1, "Oro");
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    result.add(mapRow(rs));
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Error en CaballeroDAO.obtenerCaballerosQueNoSonOro: " + e.getMessage());
+        }
+
+        return result;
+    }
+
+    // Método legado: se mantiene pero deshabilitado por requisito (no concatenar SQL)
+    @Deprecated
+    public List<Caballero> findByCondition(String condition) {
+        throw new UnsupportedOperationException("findByCondition fue deshabilitado: no concatenar SQL");
+    }
+
+    // ======= Helpers =======
+
+    private List<Caballero> queryListConNivelYParams(String sql, int nivel) {
+        List<Caballero> caballeros = new ArrayList<>();
+        try (Connection conn = Database.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, nivel);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    caballeros.add(mapRow(rs));
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Error en CaballeroDAO: " + e.getMessage());
+        }
+        return caballeros;
+    }
+
+    private List<Caballero> queryListConDosParams(String sql, int a, int b) {
+        List<Caballero> caballeros = new ArrayList<>();
+        try (Connection conn = Database.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql)) {
+            stmt.setInt(1, a);
+            stmt.setInt(2, b);
+            try (ResultSet rs = stmt.executeQuery()) {
+                while (rs.next()) {
+                    caballeros.add(mapRow(rs));
+                }
+            }
+        } catch (SQLException e) {
+            System.err.println("Error en CaballeroDAO: " + e.getMessage());
+        }
+        return caballeros;
+    }
+
     private List<Caballero> queryList(String sql) {
         List<Caballero> caballeros = new ArrayList<>();
-        // Try-with-resources: cierra automáticamente Connection, PreparedStatement y ResultSet
         try (Connection conn = Database.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
              ResultSet rs = stmt.executeQuery()) {
@@ -142,14 +219,6 @@ public class CaballeroDAO {
         return caballeros;
     }
 
-    /**
-     * Mapea una fila del ResultSet a un objeto Caballero (ORM).
-     * Convierte datos de BD a objeto Java de forma segura.
-     * 
-     * @param rs ResultSet con la fila actual
-     * @return Objeto Caballero con datos de la fila
-     * @throws SQLException si hay error al leer de ResultSet
-     */
     private Caballero mapRow(ResultSet rs) throws SQLException {
         return new Caballero(
                 rs.getInt("id"),
@@ -162,3 +231,4 @@ public class CaballeroDAO {
         );
     }
 }
+
